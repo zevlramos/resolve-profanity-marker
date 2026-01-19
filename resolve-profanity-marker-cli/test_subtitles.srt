@@ -1,0 +1,23 @@
+1
+00:00:05,500 --> 00:00:10,000
+This is a test subtitle with clean words.
+
+2
+00:00:10,500 --> 00:00:15,000
+This subtitle contains a damn bad word.
+
+3
+00:00:15,500 --> 00:00:20,000
+Here is another clean subtitle.
+
+4
+00:00:20,500 --> 00:00:25,000
+This one has a hell of a problem.
+
+5
+00:00:25,500 --> 00:00:30,000
+More clean text without any issues.
+
+6
+00:00:30,500 --> 00:00:35,000
+This subtitle says what the heck is going on.

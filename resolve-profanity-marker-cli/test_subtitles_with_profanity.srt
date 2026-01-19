@@ -1,0 +1,23 @@
+1
+00:00:05,500 --> 00:00:10,000
+This is a clean subtitle.
+
+2
+00:00:10,500 --> 00:00:15,000
+This subtitle contains an ass in the sentence.
+
+3
+00:00:15,500 --> 00:00:20,000
+Another clean subtitle here.
+
+4
+00:00:20,500 --> 00:00:25,000
+This is a bastard of a problem we face.
+
+5
+00:00:25,500 --> 00:00:30,000
+Clean text only.
+
+6
+00:00:30,500 --> 00:00:35,000
+What the hell, this is a bitch to deal with.
