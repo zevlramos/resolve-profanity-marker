@@ -123,13 +123,52 @@ def detect_profanity(text: str) -> list:
     return list(set(detected))  # Remove duplicates
 
 
+def get_resolve_script_path() -> str:
+    """
+    Get the DaVinci Resolve scripting module path.
+
+    Priority:
+    1. RESOLVE_SCRIPT_API environment variable (official Blackmagic method)
+    2. Default path for the current OS
+    """
+    import platform
+
+    # Check for environment variable first (official method for custom installs)
+    env_path = os.environ.get("RESOLVE_SCRIPT_API")
+    if env_path:
+        modules_path = os.path.join(env_path, "Modules")
+        if os.path.exists(modules_path):
+            return modules_path
+        # Maybe they pointed directly to Modules folder
+        if os.path.exists(env_path):
+            return env_path
+
+    # Fall back to default paths per OS
+    system = platform.system()
+
+    if system == "Windows":
+        return r"C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting\Modules"
+    elif system == "Darwin":  # macOS
+        return "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting/Modules"
+    elif system == "Linux":
+        # Standard installation path
+        standard_path = "/opt/resolve/Developer/Scripting/Modules"
+        # Alternative path for some Linux installations
+        home_path = "/home/resolve/Developer/Scripting/Modules"
+        if os.path.exists(standard_path):
+            return standard_path
+        elif os.path.exists(home_path):
+            return home_path
+        return standard_path  # Default to standard path
+    else:
+        raise RuntimeError(f"Unsupported operating system: {system}")
+
+
 def get_resolve():
     """Connect to DaVinci Resolve via the scripting API."""
+    resolve_script_path = get_resolve_script_path()
+
     try:
-        # Add Resolve's scripting module path (Windows default location)
-        resolve_script_path = (
-            r"C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting\Modules"
-        )
         if resolve_script_path not in sys.path:
             sys.path.append(resolve_script_path)
 

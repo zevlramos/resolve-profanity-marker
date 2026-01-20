@@ -18,10 +18,21 @@ The script uses the `better-profanity` library to scan subtitle text and identif
 
 ## Installation
 
-### 1. Install Python (Windows)
+### 1. Install Python
 
+**Windows:**
 ```powershell
 winget install Python.Python.3.12
+```
+
+**macOS:**
+```bash
+brew install python@3.12
+```
+
+**Linux (Debian/Ubuntu):**
+```bash
+sudo apt update && sudo apt install python3 python3-pip
 ```
 
 Restart your terminal after installation.
@@ -29,8 +40,8 @@ Restart your terminal after installation.
 ### 2. Clone this repository
 
 ```bash
-git clone https://github.com/yourusername/resolve-profanity-marker.git
-cd resolve-profanity-marker
+git clone https://github.com/zevlramos/resolve-profanity-marker.git
+cd resolve-profanity-marker/resolve-profanity-marker-cli
 ```
 
 ### 3. Install dependencies
@@ -118,11 +129,20 @@ Each detected profanity creates a marker with:
 - Make sure Resolve is running (both free and Studio versions support scripting)
 
 ### "Could not import DaVinciResolveScript"
-- The script expects Resolve's scripting module at:
-  ```
-  C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting\Modules
-  ```
-- If your Resolve is installed elsewhere, update the path in `resolve_profanity_marker.py` (line 90)
+The script looks for Resolve's scripting module in the default location for your OS:
+
+| OS | Default Path |
+|----|--------------|
+| Windows | `C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting\Modules` |
+| macOS | `/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting/Modules` |
+| Linux | `/opt/resolve/Developer/Scripting/Modules` |
+
+**Custom installation?** Set the `RESOLVE_SCRIPT_API` environment variable to your Resolve scripting path:
+
+```bash
+# Example for custom install (point to the Scripting folder, not Modules)
+export RESOLVE_SCRIPT_API="/custom/path/to/Developer/Scripting"
+```
 
 ### "No timeline is currently open"
 - Open a timeline in Resolve before running the script
