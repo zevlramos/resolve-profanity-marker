@@ -35,11 +35,14 @@ def load_config():
             "remove_words": config.get("remove_words", []),
             "add_words": config.get("add_words", [])
         }
-    except Exception:
+    except (json.JSONDecodeError, IOError, OSError):
         return DEFAULT_CONFIG.copy()
 
 
 def save_config(config):
     """Save config to JSON file."""
-    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(config, f, indent=2)
+    try:
+        with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(config, f, indent=2)
+    except (IOError, OSError):
+        pass  # Silently fail - settings won't persist but plugin continues
