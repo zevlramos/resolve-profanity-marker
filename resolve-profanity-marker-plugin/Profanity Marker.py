@@ -282,11 +282,11 @@ def main():
     if track_index is None:
         return  # User cancelled
 
+    # Initialize profanity detector with current config
+    initialize_profanity(config)
+
     # Main loop (allows returning to main dialog from settings)
     while True:
-        # Initialize profanity detector with current config
-        initialize_profanity(config)
-
         # Read and scan subtitles
         subtitles = read_subtitles_from_track(timeline, track_index)
         detections = scan_subtitles_for_profanity(subtitles)
@@ -302,12 +302,15 @@ def main():
             if new_config:
                 config = new_config
                 save_config(config)
+                initialize_profanity(config)  # Only reinitialize when config changes
             continue  # Return to main dialog
 
         if action == "add":
             if detections:
                 added = add_markers(timeline, detections, config["buffer_seconds"])
                 print(f"Profanity Marker: Added {added} marker(s)")
+            else:
+                print("Profanity Marker: No profanity detected")
             return
 
 
