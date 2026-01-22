@@ -153,3 +153,163 @@ def add_markers(timeline, detections, buffer_seconds):
             added += 1
 
     return added
+
+
+def show_error(fusion, message):
+    """Show error dialog."""
+    fusion.AskUser("Profanity Marker - Error", {
+        1: {"Msg": "Text", "Name": message, "ReadOnly": True, "Lines": 3}
+    })
+
+
+def show_settings_dialog(fusion, config):
+    """Show settings dialog, return updated config or None if cancelled."""
+    dialog = fusion.AskUser("Profanity Marker - Settings", {
+        1: {
+            "Buffer": "Slider",
+            "Name": "Buffer (seconds)",
+            "Default": config["buffer_seconds"],
+            "Min": 0.0,
+            "Max": 2.0
+        },
+        2: {
+            "RemoveWords": "Text",
+            "Name": "Remove words (comma-separated)",
+            "Default": ", ".join(config["remove_words"]),
+            "Lines": 2
+        },
+        3: {
+            "AddWords": "Text",
+            "Name": "Add words (comma-separated)",
+            "Default": ", ".join(config["add_words"]),
+            "Lines": 2
+        }
+    })
+
+    if dialog is None:
+        return None
+
+    # Parse results
+    remove_words = [w.strip() for w in dialog.get("RemoveWords", "").split(",") if w.strip()]
+    add_words = [w.strip() for w in dialog.get("AddWords", "").split(",") if w.strip()]
+
+    return {
+        "buffer_seconds": dialog.get("Buffer", 0.3),
+        "remove_words": remove_words,
+        "add_words": add_words
+    }
+
+
+def show_track_selector(fusion, tracks):
+    """Show track selection dialog if multiple tracks. Returns track index."""
+    if len(tracks) == 1:
+        return tracks[0][0]
+
+    options = {str(i): name for i, name in tracks}
+
+    dialog = fusion.AskUser("Profanity Marker - Select Track", {
+        1: {
+            "Track": "Dropdown",
+            "Name": "Subtitle Track",
+            "Options": options,
+            "Default": 0
+        }
+    })
+
+    if dialog is None:
+        return None
+
+    selected_key = dialog.get("Track", "1")
+    return int(selected_key)
+
+
+def show_main_dialog(fusion, detection_count, config):
+    """
+    Show main dialog with detection count.
+    Returns: 'add' to add markers, 'settings' to open settings, None if cancelled.
+    """
+    dialog = fusion.AskUser("Profanity Marker", {
+        1: {
+            "Msg": "Text",
+            "Name": f"Found {detection_count} profanity instance(s).",
+            "ReadOnly": True,
+            "Lines": 2
+        },
+        2: {
+            "Action": "Dropdown",
+            "Name": "Action",
+            "Options": {"add": "Add Markers", "settings": "Settings"},
+            "Default": 0
+        }
+    })
+
+    if dialog is None:
+        return None
+
+    return dialog.get("Action", "add")
+
+
+def main():
+    """Main entry point for the plugin."""
+    # Get Resolve objects (globally available in Resolve scripts)
+    resolve = fusion.GetResolve()
+
+    if not resolve:
+        show_error(fusion, "Could not connect to DaVinci Resolve.")
+        return
+
+    project = resolve.GetProjectManager().GetCurrentProject()
+    if not project:
+        show_error(fusion, "No project is currently open.")
+        return
+
+    timeline = project.GetCurrentTimeline()
+    if not timeline:
+        show_error(fusion, "No timeline is currently open.")
+        return
+
+    # Load config
+    config = load_config()
+
+    # Get subtitle tracks
+    tracks = get_subtitle_tracks(timeline)
+    if not tracks:
+        show_error(fusion, "No subtitle tracks found in timeline.")
+        return
+
+    # Select track if multiple
+    track_index = show_track_selector(fusion, tracks)
+    if track_index is None:
+        return  # User cancelled
+
+    # Main loop (allows returning to main dialog from settings)
+    while True:
+        # Initialize profanity detector with current config
+        initialize_profanity(config)
+
+        # Read and scan subtitles
+        subtitles = read_subtitles_from_track(timeline, track_index)
+        detections = scan_subtitles_for_profanity(subtitles)
+
+        # Show main dialog
+        action = show_main_dialog(fusion, len(detections), config)
+
+        if action is None:
+            return  # User cancelled
+
+        if action == "settings":
+            new_config = show_settings_dialog(fusion, config)
+            if new_config:
+                config = new_config
+                save_config(config)
+            continue  # Return to main dialog
+
+        if action == "add":
+            if detections:
+                added = add_markers(timeline, detections, config["buffer_seconds"])
+                print(f"Profanity Marker: Added {added} marker(s)")
+            return
+
+
+# Run the plugin
+main()
