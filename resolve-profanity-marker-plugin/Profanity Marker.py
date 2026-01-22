@@ -125,3 +125,31 @@ def scan_subtitles_for_profanity(subtitles):
             })
 
     return detections
+
+
+def add_markers(timeline, detections, buffer_seconds):
+    """Add red markers for each detection."""
+    fps = float(timeline.GetSetting("timelineFrameRate"))
+    buffer_frames = int(buffer_seconds * fps)
+
+    added = 0
+    for detection in detections:
+        frame = max(0, detection["frame"] - buffer_frames)
+        word = detection["word"]
+        context = detection.get("context", "")
+
+        note = f"Context: \"{context}\""
+
+        success = timeline.AddMarker(
+            frame,      # frameId
+            "Red",      # color
+            word,       # name
+            note,       # note
+            1,          # duration (frames)
+            ""          # customData
+        )
+
+        if success:
+            added += 1
+
+    return added
