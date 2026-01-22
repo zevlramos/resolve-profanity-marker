@@ -73,3 +73,55 @@ def detect_profanity_in_text(text):
         if profanity.contains_profanity(word):
             detected.append(word)
     return list(set(detected))
+
+
+def get_subtitle_tracks(timeline):
+    """Return list of (index, name) for all subtitle tracks."""
+    tracks = []
+    count = timeline.GetTrackCount("subtitle")
+    for i in range(1, count + 1):
+        name = timeline.GetTrackName("subtitle", i)
+        tracks.append((i, name or f"Subtitle {i}"))
+    return tracks
+
+
+def read_subtitles_from_track(timeline, track_index):
+    """
+    Read all subtitles from a track.
+    Returns list of dicts with 'start_frame', 'text'.
+    """
+    subtitles = []
+    items = timeline.GetItemListInTrack("subtitle", track_index)
+
+    if not items:
+        return subtitles
+
+    for item in items:
+        start_frame = item.GetStart()
+        text = item.GetName()  # Subtitle text is in GetName()
+        if text:
+            subtitles.append({
+                "start_frame": start_frame,
+                "text": text
+            })
+
+    return subtitles
+
+
+def scan_subtitles_for_profanity(subtitles):
+    """
+    Scan subtitles for profanity.
+    Returns list of detections with word, frame, context.
+    """
+    detections = []
+
+    for sub in subtitles:
+        words = detect_profanity_in_text(sub["text"])
+        for word in words:
+            detections.append({
+                "word": word,
+                "frame": sub["start_frame"],
+                "context": sub["text"][:100]
+            })
+
+    return detections
