@@ -2,6 +2,8 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
+**Status:** Completed
+
 **Goal:** Create a DaVinci Resolve plugin that reads subtitles from the timeline, detects profanity, and adds markers via a GUI dialog.
 
 **Architecture:** Single Python script with bundled `better-profanity` library. Uses Fusion's `AskUser()` for dialogs. Reads subtitle tracks via Resolve API, reuses detection/marker logic from CLI version.
