@@ -47,7 +47,7 @@ cd resolve-profanity-marker/resolve-profanity-marker-cli
 ### 3. Install dependencies
 
 ```bash
-pip install better-profanity
+pip install -r requirements.txt
 ```
 
 ### 4. Verify Python is working
