@@ -1,0 +1,5 @@
+vosk
+av
+PySide6
+better-profanity
+pytest
