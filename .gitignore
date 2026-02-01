@@ -8,6 +8,12 @@ __pycache__/
 venv/
 ENV/
 
+# VOSK models (downloaded by setup.py)
+profanity-marker-app/models/
+
+# Logs
+profanity-marker-app/logs/
+
 # IDE
 .vscode/
 .idea/
