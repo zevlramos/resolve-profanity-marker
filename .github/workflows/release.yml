@@ -1,8 +1,12 @@
-name: Release on merge
+name: Release
 
 on:
-  push:
-    branches: [master]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. v0.3.0)'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -31,20 +35,12 @@ jobs:
         working-directory: profanity-marker-app
         run: pytest tests/ -v
 
-      - name: Generate version tag
-        id: tag
-        run: |
-          DATE=$(date +'%Y.%m.%d')
-          COUNT=$(git tag -l "${DATE}.*" | wc -l)
-          VERSION="${DATE}.$((COUNT + 1))"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-
       - name: Create tag and release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git tag "v${{ steps.tag.outputs.version }}"
-          git push origin "v${{ steps.tag.outputs.version }}"
-          gh release create "v${{ steps.tag.outputs.version }}" \
-            --title "v${{ steps.tag.outputs.version }}" \
+          git tag "${{ inputs.version }}"
+          git push origin "${{ inputs.version }}"
+          gh release create "${{ inputs.version }}" \
+            --title "${{ inputs.version }}" \
             --generate-notes
