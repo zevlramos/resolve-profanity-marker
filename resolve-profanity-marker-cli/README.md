@@ -13,7 +13,7 @@ The script uses the `better-profanity` library to scan subtitle text and identif
 ## Requirements
 
 - **DaVinci Resolve** (free or Studio version - both support the scripting API)
-- **Python 3.10+** (tested with 3.12)
+- **Python 3.10+** (tested with 3.13)
 - A project open in Resolve with an active timeline
 
 ## Installation
@@ -22,12 +22,12 @@ The script uses the `better-profanity` library to scan subtitle text and identif
 
 **Windows:**
 ```powershell
-winget install Python.Python.3.12
+winget install Python.Python.3.13
 ```
 
 **macOS:**
 ```bash
-brew install python@3.12
+brew install python@3.13
 ```
 
 **Linux (Debian/Ubuntu):**
