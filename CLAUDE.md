@@ -19,6 +19,13 @@ python setup.py
 ```
 This creates `venv/`, installs deps from `requirements.txt`, downloads the VOSK model to `models/`, and generates a launcher stub (`Profanity Marker (External).py`) in Resolve's `Scripts/Comp/` folder.
 
+### Uninstall
+```bash
+cd profanity-marker-app
+python uninstall.py
+```
+Removes `venv/`, `models/`, and the Resolve launcher stub.
+
 ### Run
 ```bash
 # From command line
