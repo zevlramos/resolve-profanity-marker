@@ -18,6 +18,14 @@ All files except the launcher stay inside this project folder (venv, models, con
 
 > **Note:** The launcher contains hardcoded absolute paths to this project folder. If you move or rename the project directory, the launcher will break. Re-run `python setup.py` to regenerate it with the correct paths.
 
+## Uninstall
+
+```bash
+python uninstall.py
+```
+
+Removes the virtual environment, VOSK models directory, and the Resolve launcher stub.
+
 ## Usage
 
 ### From Resolve
