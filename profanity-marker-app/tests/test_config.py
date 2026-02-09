@@ -22,7 +22,7 @@ class TestLoad:
 
     def test_loads_existing_config(self, tmp_path):
         """Should read values from existing config file."""
-        cfg = {"buffer_seconds": 0.5, "remove_words": ["darn"], "add_words": ["yikes"], "vosk_model": "custom-model"}
+        cfg = {"buffer_seconds": 0.5, "remove_words": ["darn"], "add_words": ["yikes"]}
         config_file = tmp_path / "config.json"
         config_file.write_text(json.dumps(cfg))
 
@@ -32,7 +32,6 @@ class TestLoad:
         assert result["buffer_seconds"] == 0.5
         assert result["remove_words"] == ["darn"]
         assert result["add_words"] == ["yikes"]
-        assert result["vosk_model"] == "custom-model"
 
     def test_fills_missing_keys_with_defaults(self, tmp_path):
         """Should use defaults for any keys missing from the file."""
@@ -44,7 +43,6 @@ class TestLoad:
 
         assert result["buffer_seconds"] == 1.0
         assert result["remove_words"] == []  # default
-        assert result["vosk_model"] == "vosk-model-small-en-us-0.15"  # default
 
     def test_returns_defaults_on_corrupt_json(self, tmp_path):
         """Should fall back to defaults if config file is invalid JSON."""
@@ -72,7 +70,7 @@ class TestSave:
     def test_saves_config_to_file(self, tmp_path):
         """Should write config as JSON to the config path."""
         config_file = tmp_path / "config.json"
-        cfg = {"buffer_seconds": 0.7, "remove_words": ["heck"], "add_words": [], "vosk_model": "test"}
+        cfg = {"buffer_seconds": 0.7, "remove_words": ["heck"], "add_words": []}
 
         with patch.object(config, "get_config_path", return_value=str(config_file)):
             config.save(cfg)
@@ -87,7 +85,7 @@ class TestSave:
         config_file.write_text(json.dumps({"buffer_seconds": 0.1}))
 
         with patch.object(config, "get_config_path", return_value=str(config_file)):
-            config.save({"buffer_seconds": 2.0, "remove_words": [], "add_words": [], "vosk_model": "x"})
+            config.save({"buffer_seconds": 2.0, "remove_words": [], "add_words": []})
 
         saved = json.loads(config_file.read_text())
         assert saved["buffer_seconds"] == 2.0

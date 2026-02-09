@@ -26,7 +26,6 @@ def sample_config():
         "buffer_seconds": 0.3,
         "remove_words": [],
         "add_words": [],
-        "vosk_model": "vosk-model-small-en-us-0.15"
     }
 
 

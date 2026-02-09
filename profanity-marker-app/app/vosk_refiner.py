@@ -32,16 +32,6 @@ def get_model_path(app_dir):
     models_dir = os.path.join(app_dir, "models")
     if not os.path.exists(models_dir):
         return None
-    candidates = [
-        "vosk-model-small-en-us-0.15",
-        "vosk-model-small-en-us",
-        "vosk-model-en-us"
-    ]
-    for name in candidates:
-        path = os.path.join(models_dir, name)
-        if os.path.exists(path):
-            return path
-    # Fall back to any vosk-model directory
     for entry in os.listdir(models_dir):
         full = os.path.join(models_dir, entry)
         if os.path.isdir(full) and entry.startswith("vosk-model"):
