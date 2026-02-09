@@ -16,8 +16,8 @@ import zipfile
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 VENV_DIR = os.path.join(APP_DIR, "venv")
 MODELS_DIR = os.path.join(APP_DIR, "models")
-VOSK_MODEL_URL = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip"
-VOSK_MODEL_NAME = "vosk-model-small-en-us-0.15"
+VOSK_MODEL_URL = "https://alphacephei.com/vosk/models/vosk-model-en-us-0.22.zip"
+VOSK_MODEL_NAME = "vosk-model-en-us-0.22"
 
 
 def get_venv_python():
@@ -64,7 +64,7 @@ def download_vosk_model():
     os.makedirs(MODELS_DIR, exist_ok=True)
     zip_path = os.path.join(MODELS_DIR, f"{VOSK_MODEL_NAME}.zip")
 
-    print(f"Downloading VOSK model (~40MB)...")
+    print(f"Downloading VOSK model (~1.8GB)...")
     urllib.request.urlretrieve(VOSK_MODEL_URL, zip_path)
 
     print("Extracting model...")
