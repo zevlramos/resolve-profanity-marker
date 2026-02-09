@@ -6,13 +6,42 @@ the clip_offset_sec subtraction that caused negative frame numbers.
 
 All Resolve API calls, audio extraction, and VOSK transcription are mocked.
 No PySide6 event loop needed — we call worker.run() directly.
+
+PySide6 is stubbed via sys.modules so this test runs in headless CI
+(no libEGL / display server required).
 """
 
 import json
-import os
+import sys
+import types
 from unittest.mock import MagicMock, patch
 
 import pytest
+
+# Stub PySide6 modules before importing app.gui so Qt native libs aren't loaded.
+_qt_stubs = {}
+for _mod_name in (
+    "PySide6",
+    "PySide6.QtCore",
+    "PySide6.QtWidgets",
+):
+    _stub = types.ModuleType(_mod_name)
+    _qt_stubs[_mod_name] = _stub
+    sys.modules.setdefault(_mod_name, _stub)
+
+# Provide the names that app.gui imports from PySide6.QtCore / QtWidgets
+_qt_stubs["PySide6.QtCore"].Qt = MagicMock()
+_qt_stubs["PySide6.QtCore"].QThread = type("QThread", (), {"__init__": lambda self, *a, **kw: None})
+_qt_stubs["PySide6.QtCore"].QTimer = MagicMock()
+_qt_stubs["PySide6.QtCore"].Signal = lambda *a, **kw: MagicMock()
+
+for _widget in (
+    "QMainWindow", "QWidget", "QVBoxLayout", "QHBoxLayout",
+    "QLabel", "QPushButton", "QComboBox", "QProgressBar",
+    "QDialog", "QDoubleSpinBox", "QLineEdit", "QFormLayout",
+    "QDialogButtonBox", "QMessageBox", "QStatusBar",
+):
+    setattr(_qt_stubs["PySide6.QtWidgets"], _widget, MagicMock())
 
 from app.gui import RefineWorker
 
