@@ -17,13 +17,13 @@ MODELS_DIR = os.path.join(APP_DIR, "models")
 def get_resolve_scripts_dir():
     if platform.system() == "Windows":
         base = os.path.join(os.environ.get("APPDATA", ""), "Blackmagic Design",
-                            "DaVinci Resolve", "Support", "Fusion", "Scripts", "Comp")
+                            "DaVinci Resolve", "Support", "Fusion", "Scripts", "Utility")
     elif platform.system() == "Darwin":
         base = os.path.expanduser(
-            "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Comp")
+            "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility")
     else:
         base = os.path.expanduser(
-            "~/.local/share/DaVinci Resolve/Fusion/Scripts/Comp")
+            "~/.local/share/DaVinci Resolve/Fusion/Scripts/Utility")
     return base
 
 

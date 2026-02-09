@@ -29,13 +29,13 @@ def get_venv_python():
 def get_resolve_scripts_dir():
     if platform.system() == "Windows":
         base = os.path.join(os.environ.get("APPDATA", ""), "Blackmagic Design",
-                            "DaVinci Resolve", "Support", "Fusion", "Scripts", "Comp")
+                            "DaVinci Resolve", "Support", "Fusion", "Scripts", "Utility")
     elif platform.system() == "Darwin":
         base = os.path.expanduser(
-            "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Comp")
+            "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility")
     else:
         base = os.path.expanduser(
-            "~/.local/share/DaVinci Resolve/Fusion/Scripts/Comp")
+            "~/.local/share/DaVinci Resolve/Fusion/Scripts/Utility")
     return base
 
 
@@ -81,7 +81,6 @@ def create_launcher():
 
     launcher_path = os.path.join(scripts_dir, "Profanity Marker (External).py")
     venv_python = get_venv_python()
-    main_script = os.path.join(APP_DIR, "app", "main.py")
 
     content = f'''"""
 Profanity Marker (External App)
@@ -91,7 +90,8 @@ import subprocess
 import sys
 
 subprocess.Popen(
-    [r"{venv_python}", r"{main_script}"],
+    [r"{venv_python}", "-m", "app.main"],
+    cwd=r"{APP_DIR}",
     creationflags=0x00000008 if sys.platform == "win32" else 0  # DETACHED_PROCESS
 )
 print("Profanity Marker: Launching external app...")
@@ -121,8 +121,8 @@ def main():
 
     print("\n" + "=" * 50)
     print("Setup complete!")
-    print(f"  Run the app: {get_venv_python()} {os.path.join(APP_DIR, 'app', 'main.py')}")
-    print("  Or launch from Resolve: Scripts > Comp > Profanity Marker (External)")
+    print(f"  Run the app: cd {APP_DIR} && {get_venv_python()} -m app.main")
+    print("  Or launch from Resolve: Workspace > Scripts > Utility > Profanity Marker (External)")
     print("=" * 50)
 
 
