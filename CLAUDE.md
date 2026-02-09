@@ -17,7 +17,7 @@ PySide6 GUI that connects to Resolve via IPC. Adds audio refinement using `pyav`
 cd profanity-marker-app
 python setup.py
 ```
-This creates `venv/`, installs deps from `requirements.txt`, downloads the VOSK model to `models/`, and generates a launcher stub (`Profanity Marker (External).py`) in Resolve's `Scripts/Comp/` folder.
+This creates `venv/`, installs deps from `requirements.txt`, downloads the VOSK model to `models/`, and generates a launcher stub (`Profanity Marker (External).py`) in Resolve's `Scripts/Utility/` folder.
 
 ### Uninstall
 ```bash
@@ -29,10 +29,10 @@ Removes `venv/`, `models/`, and the Resolve launcher stub.
 ### Run
 ```bash
 # From command line
-profanity-marker-app/venv/Scripts/python profanity-marker-app/app/main.py
+cd profanity-marker-app && venv/Scripts/python -m app.main
 
 # From Resolve
-# Workspace > Scripts > Comp > Profanity Marker (External)
+# Workspace > Scripts > Utility > Profanity Marker (External)
 ```
 
 ### Tests

@@ -73,6 +73,13 @@ class RefineWorker(QThread):
                 source_start = extract_start + clip_offset_sec
                 source_end = extract_end + clip_offset_sec
 
+                logger.debug("Refine frame=%d: subtitle_range=[%.2fs, %.2fs] "
+                             "clip_start=%d left_offset=%d timeline_start=%d "
+                             "clip_offset_sec=%.3f source=[%.2fs, %.2fs]",
+                             frame, start_sec, end_sec,
+                             clip_start, left_offset, self.timeline_start,
+                             clip_offset_sec, source_start, source_end)
+
                 wav_path = audio.extract_segment(
                     source_info["file_path"],
                     max(0, source_start),
@@ -81,6 +88,7 @@ class RefineWorker(QThread):
 
                 # Transcribe
                 transcript = vosk_refiner.transcribe(wav_path)
+                logger.debug("VOSK transcript: %s", transcript)
 
                 # Delete original red marker
                 resolve_api.delete_marker(self.timeline, frame)
@@ -88,12 +96,19 @@ class RefineWorker(QThread):
                 # Find and place refined markers
                 for word in words_to_find:
                     timing = vosk_refiner.find_word(transcript, word)
+                    logger.debug("find_word(%r) -> %s", word, timing)
 
                     if timing:
                         # Convert back to timeline frames
-                        word_timeline_sec = timing["start"] - clip_offset_sec + extract_start
+                        # VOSK timing is relative to the extracted WAV, which
+                        # starts at extract_start in timeline seconds
+                        word_timeline_sec = extract_start + timing["start"]
                         new_frame = int(word_timeline_sec * self.fps) + self.timeline_start
                         duration = max(1, int((timing["end"] - timing["start"]) * self.fps))
+
+                        logger.debug("Placing green marker: word_timeline_sec=%.3f "
+                                     "new_frame=%d duration=%d fps=%.2f",
+                                     word_timeline_sec, new_frame, duration, self.fps)
 
                         new_custom = json.dumps({
                             "words": [word],
@@ -102,11 +117,12 @@ class RefineWorker(QThread):
                             "original_frame": frame
                         })
 
-                        resolve_api.add_marker(
+                        result = resolve_api.add_marker(
                             self.timeline, new_frame, "Green", word,
                             f"Refined (conf: {timing['confidence']:.0%})",
                             duration, new_custom
                         )
+                        logger.debug("add_marker returned: %s", result)
                         refined += 1
                     else:
                         new_custom = json.dumps({
