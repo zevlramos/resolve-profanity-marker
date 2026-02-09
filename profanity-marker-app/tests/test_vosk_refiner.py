@@ -77,15 +77,15 @@ class TestGetModelPath:
         result = vosk_refiner.get_model_path(str(tmp_path))
         assert result is None
 
-    def test_finds_preferred_model(self, tmp_path):
-        """Should find vosk-model-small-en-us-0.15 first."""
+    def test_finds_vosk_model_dir(self, tmp_path):
+        """Should find a vosk-model directory."""
         models_dir = tmp_path / "models"
         models_dir.mkdir()
-        (models_dir / "vosk-model-small-en-us-0.15").mkdir()
-        (models_dir / "vosk-model-en-us").mkdir()
+        (models_dir / "vosk-model-en-us-0.22").mkdir()
 
         result = vosk_refiner.get_model_path(str(tmp_path))
-        assert result.endswith("vosk-model-small-en-us-0.15")
+        assert result is not None
+        assert "vosk-model-en-us-0.22" in result
 
     def test_falls_back_to_any_vosk_model(self, tmp_path):
         """Should find any vosk-model-* directory as fallback."""

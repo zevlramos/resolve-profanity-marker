@@ -42,7 +42,7 @@ profanity-marker-app/venv/Scripts/python -m pytest profanity-marker-app/tests/ -
 Tests cover `config.py`, `detection.py`, `vosk_refiner.py`, and `resolve_api.py` (mocked). No Resolve instance needed.
 
 ### Config
-`profanity-marker-app/config.json` — created on first run. Keys: `buffer_seconds`, `remove_words`, `add_words`, `vosk_model`.
+`profanity-marker-app/config.json` — created on first run. Keys: `buffer_seconds`, `remove_words`, `add_words`.
 
 ---
 
@@ -123,6 +123,10 @@ Where `left_offset = item.GetLeftOffset()` accounts for trimmed/moved clips. Thi
 ### Plugin Bundled Dependencies
 
 The plugin bundles `_better_profanity` in `resolve-profanity-marker-plugin/` because Resolve's script environment can't pip install. The standalone app uses pip-installed `better-profanity` instead.
+
+## Outstanding Tasks
+
+Check `TASKS.md` at the start of every conversation and remind the user of any pending tasks.
 
 ## Key Conventions
 
