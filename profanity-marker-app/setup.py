@@ -81,6 +81,10 @@ def create_launcher():
 
     launcher_path = os.path.join(scripts_dir, "Profanity Marker (External).py")
     venv_python = get_venv_python()
+    if platform.system() == "Windows":
+        venv_pythonw = venv_python.replace("python.exe", "pythonw.exe")
+    else:
+        venv_pythonw = venv_python
 
     content = f'''"""
 Profanity Marker (External App)
@@ -90,7 +94,7 @@ import subprocess
 import sys
 
 subprocess.Popen(
-    [r"{venv_python}", "-m", "app.main"],
+    [r"{venv_pythonw}", "-m", "app.main"],
     cwd=r"{APP_DIR}",
     creationflags=0x00000008 if sys.platform == "win32" else 0  # DETACHED_PROCESS
 )
