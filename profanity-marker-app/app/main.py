@@ -46,19 +46,16 @@ def main():
         QMessageBox.critical(None, "Connection Error", str(e))
         sys.exit(1)
 
-    # Load VOSK model
+    # Discover VOSK model path (loading happens in background thread inside MainWindow)
     app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     model_path = vosk_refiner.get_model_path(app_dir)
     if model_path:
-        if vosk_refiner.load_model(model_path):
-            logger.info("VOSK model loaded: %s", model_path)
-        else:
-            logger.warning("Failed to load VOSK model at %s", model_path)
+        logger.info("VOSK model found: %s", model_path)
     else:
         logger.warning("No VOSK model found in models/ directory")
 
     # Launch GUI
-    window = MainWindow(project, cfg, config.save)
+    window = MainWindow(project, cfg, config.save, model_path)
     window.show()
     QTimer.singleShot(0, window.activateWindow)
     QTimer.singleShot(0, window.raise_)

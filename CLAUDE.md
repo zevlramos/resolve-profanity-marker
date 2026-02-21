@@ -10,7 +10,7 @@ Profanity detection and timeline marker tool for DaVinci Resolve. Three implemen
 
 ## Standalone App (`profanity-marker-app/`)
 
-PySide6 GUI that connects to Resolve via IPC. Adds audio refinement using `pyav` + VOSK to get word-level marker placement. Refinement runs in a `QThread` to keep UI responsive.
+PySide6 GUI that connects to Resolve via IPC. Adds audio refinement using `pyav` + VOSK to get word-level marker placement. Refinement and VOSK model loading each run in a `QThread` (`RefineWorker` and `ModelLoaderWorker`) to keep UI responsive — the window appears immediately while the model loads in the background.
 
 ### Setup
 ```bash
@@ -39,7 +39,7 @@ cd profanity-marker-app && venv/Scripts/python -m app.main
 ```bash
 profanity-marker-app/venv/Scripts/python -m pytest profanity-marker-app/tests/ -v
 ```
-Tests cover `config.py`, `detection.py`, `vosk_refiner.py`, `resolve_api.py`, and `refine_worker.py` (all mocked). No Resolve instance needed.
+Tests cover `config.py`, `detection.py`, `vosk_refiner.py`, `resolve_api.py`, and `RefineWorker`/`ModelLoaderWorker` in `gui.py` (all mocked). No Resolve instance needed.
 
 ### Config
 `profanity-marker-app/config.json` — created on first run. Keys: `buffer_seconds`, `remove_words`, `add_words`.
