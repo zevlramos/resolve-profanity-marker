@@ -210,9 +210,11 @@ class SettingsDialog(QDialog):
 class MainWindow(QMainWindow):
     """Main application window."""
 
-    def __init__(self, project, config, config_save_fn, model_path=None):
+    def __init__(self, resolve, project, config, config_save_fn, model_path=None):
         super().__init__()
+        self.resolve = resolve
         self.project = project
+        self._disconnected = False
         self.timeline = project.GetCurrentTimeline()
         self.config = config
         self.config_save_fn = config_save_fn
