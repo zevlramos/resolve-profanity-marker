@@ -107,7 +107,14 @@ Consult these when looking up API methods, object models, or scripting capabilit
 
 ### Dynamic Timeline Tracking (Standalone App)
 
-`MainWindow` receives the Resolve `project` object (not `timeline`) and polls `project.GetCurrentTimeline()` every 1.5s via `QTimer`. When a timeline switch is detected, UI state (tracks, detections, buttons) resets automatically. Polling is paused while the `RefineWorker` is running so it finishes on the original timeline safely.
+`MainWindow` stores `self.resolve` (the top-level Resolve handle) and polls top-down every 1.5s via `QTimer`: `resolve → GetProjectManager() → GetCurrentProject() → GetCurrentTimeline()`. This avoids stale references when the user closes/reopens a project in Resolve.
+
+State transitions are handled by three methods:
+- `_on_disconnected()` — called when `GetCurrentProject()` returns `None`; disables buttons and sets `self._disconnected = True`
+- `_on_project_changed(new_project)` — called on reconnect or project switch; resets `_disconnected`, updates `self.project`, and delegates to `_on_timeline_changed` if a timeline is open
+- `_on_timeline_changed(new_timeline)` — called on timeline switch; resets detections and reloads track list
+
+Polling is paused while `RefineWorker` is running so it finishes on the original timeline safely.
 
 
 ### Resolve API Integration
