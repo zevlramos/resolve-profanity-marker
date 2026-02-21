@@ -91,6 +91,20 @@ Workspace > Scripts > Comp > Profanity Marker
 
 ## Architecture
 
+### Reference Documentation
+
+DaVinci Resolve scripting reference docs live under `Developer/Scripting/` within Resolve's support directory. Platform paths:
+
+| OS | Path |
+|----|------|
+| Windows | `C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting\` |
+| macOS | `/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting/` |
+| Linux | `/opt/resolve/Developer/Scripting/` |
+
+Alternatively, locate `DaVinciResolveScript.py` on the system — the docs are in the parent directory of the `Modules/` folder it lives in.
+
+Consult these when looking up API methods, object models, or scripting capabilities.
+
 ### Resolve API Integration
 
 All three implementations connect via `DaVinciResolveScript` (IPC). The module lives in Resolve's install directory under `Developer/Scripting/Modules/`. Connection pattern:
