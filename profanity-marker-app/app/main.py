@@ -57,7 +57,7 @@ def main():
         logger.warning("No VOSK model found in models/ directory")
 
     # Launch GUI
-    window = MainWindow(timeline, cfg, config.save)
+    window = MainWindow(project, cfg, config.save)
     window.show()
     sys.exit(app.exec())
 

@@ -5,7 +5,7 @@ import logging
 import os
 import tempfile
 
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import Qt, QThread, QTimer, Signal
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QComboBox, QProgressBar,
@@ -194,9 +194,10 @@ class SettingsDialog(QDialog):
 class MainWindow(QMainWindow):
     """Main application window."""
 
-    def __init__(self, timeline, config, config_save_fn):
+    def __init__(self, project, config, config_save_fn):
         super().__init__()
-        self.timeline = timeline
+        self.project = project
+        self.timeline = project.GetCurrentTimeline()
         self.config = config
         self.config_save_fn = config_save_fn
         self.refine_worker = None
@@ -209,7 +210,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(central)
 
         # Connection status
-        timeline_name = timeline.GetName() if timeline else "Not connected"
+        timeline_name = self.timeline.GetName() if self.timeline else "Not connected"
         self.status_label = QLabel(f"Connected: {timeline_name}")
         self.status_label.setStyleSheet("font-weight: bold;")
         layout.addWidget(self.status_label)
@@ -269,6 +270,11 @@ class MainWindow(QMainWindow):
         detection.initialize(self.config)
         self.detections = []
 
+        # Poll for timeline changes
+        self._poll_timer = QTimer(self)
+        self._poll_timer.timeout.connect(self._check_timeline)
+        self._poll_timer.start(1500)
+
     def _load_tracks(self):
         self.track_combo.clear()
         self.tracks = resolve_api.get_subtitle_tracks(self.timeline)
@@ -279,6 +285,32 @@ class MainWindow(QMainWindow):
         pending = resolve_api.get_pending_markers(self.timeline)
         has_pending = len(pending) > 0
         self.refine_btn.setEnabled(has_pending and vosk_refiner.is_loaded())
+
+    def _check_timeline(self):
+        """Poll Resolve for timeline changes."""
+        if self.refine_worker and self.refine_worker.isRunning():
+            return
+        try:
+            new_tl = self.project.GetCurrentTimeline()
+            if new_tl is None:
+                return
+            if new_tl.GetName() != self.timeline.GetName():
+                self._on_timeline_changed(new_tl)
+        except Exception:
+            pass
+
+    def _on_timeline_changed(self, new_timeline):
+        """Handle timeline switch in Resolve."""
+        self.timeline = new_timeline
+        name = new_timeline.GetName()
+        self.status_label.setText(f"Connected: {name}")
+        self._load_tracks()
+        self.detections = []
+        self.detection_label.setText("")
+        self.add_btn.setEnabled(False)
+        self._update_refine_button()
+        self.statusBar().showMessage(f"Timeline changed: {name}")
+        logger.info("Timeline changed: %s", name)
 
     def on_scan(self):
         if not self.tracks:
