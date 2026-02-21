@@ -665,3 +665,42 @@ class TestRefineWorkerEdgeCases:
 
         # Should not crash; words counted as not_found
         worker.finished.emit.assert_called_once_with(0, 1)
+
+
+# ---------------------------------------------------------------------------
+# ModelLoaderWorker
+# ---------------------------------------------------------------------------
+
+
+class TestModelLoaderWorker:
+    """Verify ModelLoaderWorker emits finished(bool) correctly."""
+
+    def test_emits_true_when_load_succeeds(self):
+        """finished(True) when load_model returns True."""
+        from app.gui import ModelLoaderWorker
+        with patch("app.gui.vosk_refiner") as mock_vosk:
+            mock_vosk.load_model.return_value = True
+            worker = ModelLoaderWorker("/some/model")
+            worker.finished = MagicMock()
+            worker.run()
+            worker.finished.emit.assert_called_once_with(True)
+
+    def test_emits_false_when_path_is_none(self):
+        """finished(False) when no model path — skips load_model entirely."""
+        from app.gui import ModelLoaderWorker
+        with patch("app.gui.vosk_refiner") as mock_vosk:
+            worker = ModelLoaderWorker(None)
+            worker.finished = MagicMock()
+            worker.run()
+            worker.finished.emit.assert_called_once_with(False)
+            mock_vosk.load_model.assert_not_called()
+
+    def test_emits_false_when_load_fails(self):
+        """finished(False) when load_model returns False (bad path, missing files)."""
+        from app.gui import ModelLoaderWorker
+        with patch("app.gui.vosk_refiner") as mock_vosk:
+            mock_vosk.load_model.return_value = False
+            worker = ModelLoaderWorker("/bad/path")
+            worker.finished = MagicMock()
+            worker.run()
+            worker.finished.emit.assert_called_once_with(False)
