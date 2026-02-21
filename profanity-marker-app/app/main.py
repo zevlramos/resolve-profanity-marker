@@ -4,6 +4,7 @@ import logging
 import os
 import sys
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from app import config, resolve_api, vosk_refiner
@@ -16,13 +17,13 @@ def setup_logging():
     log_dir = os.path.join(app_dir, "logs")
     os.makedirs(log_dir, exist_ok=True)
 
+    handlers = [logging.FileHandler(os.path.join(log_dir, "app.log"), encoding="utf-8")]
+    if sys.stdout is not None:
+        handlers.append(logging.StreamHandler())
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-        handlers=[
-            logging.FileHandler(os.path.join(log_dir, "app.log"), encoding="utf-8"),
-            logging.StreamHandler()
-        ]
+        handlers=handlers
     )
 
 
@@ -56,6 +57,8 @@ def main():
     # Launch GUI
     window = MainWindow(project, cfg, config.save, model_path)
     window.show()
+    QTimer.singleShot(0, window.activateWindow)
+    QTimer.singleShot(0, window.raise_)
     sys.exit(app.exec())
 
 
