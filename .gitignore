@@ -14,6 +14,9 @@ profanity-marker-app/models/
 # Logs
 profanity-marker-app/logs/
 
+# Worktrees
+.worktrees/
+
 # IDE
 .vscode/
 .idea/
