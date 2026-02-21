@@ -210,7 +210,7 @@ class SettingsDialog(QDialog):
 class MainWindow(QMainWindow):
     """Main application window."""
 
-    def __init__(self, project, config, config_save_fn):
+    def __init__(self, project, config, config_save_fn, model_path=None):
         super().__init__()
         self.project = project
         self.timeline = project.GetCurrentTimeline()
@@ -268,10 +268,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.progress_bar)
 
         # VOSK status
-        if not vosk_refiner.is_loaded():
-            vosk_label = QLabel("VOSK model not loaded - audio refinement disabled")
-            vosk_label.setStyleSheet("color: gray;")
-            layout.addWidget(vosk_label)
+        self.vosk_label = QLabel()
+        self.vosk_label.setStyleSheet("color: gray;")
+        layout.addWidget(self.vosk_label)
 
         layout.addStretch()
 
@@ -290,6 +289,16 @@ class MainWindow(QMainWindow):
         self._poll_timer = QTimer(self)
         self._poll_timer.timeout.connect(self._check_timeline)
         self._poll_timer.start(1500)
+
+        # Start background model loading
+        self._model_loader = None
+        if model_path:
+            self.vosk_label.setText("Loading VOSK model...")
+            self._model_loader = ModelLoaderWorker(model_path)
+            self._model_loader.finished.connect(self._on_model_loaded)
+            self._model_loader.start()
+        else:
+            self.vosk_label.setText("VOSK model not available")
 
     def _load_tracks(self):
         self.track_combo.clear()
@@ -327,6 +336,16 @@ class MainWindow(QMainWindow):
         self._update_refine_button()
         self.statusBar().showMessage(f"Timeline changed: {name}")
         logger.info("Timeline changed: %s", name)
+
+    def _on_model_loaded(self, success):
+        """Called when background model loading completes."""
+        if success:
+            self.vosk_label.setText("")
+            logger.info("VOSK model loaded successfully")
+        else:
+            self.vosk_label.setText("VOSK model not loaded - audio refinement disabled")
+            logger.warning("VOSK model failed to load")
+        self._update_refine_button()
 
     def on_scan(self):
         if not self.tracks:
