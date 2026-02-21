@@ -346,6 +346,40 @@ class MainWindow(QMainWindow):
         except Exception:
             pass
 
+    def _on_disconnected(self):
+        """Handle project closed / no project open."""
+        self._disconnected = True
+        self.status_label.setText("No project open")
+        self.track_combo.clear()
+        self.detections = []
+        self.detection_label.setText("")
+        self.scan_btn.setEnabled(False)
+        self.add_btn.setEnabled(False)
+        self.refine_btn.setEnabled(False)
+        self.statusBar().showMessage("Disconnected: no project open in Resolve")
+        logger.info("Disconnected: no project open")
+
+    def _on_project_changed(self, new_project):
+        """Handle project switch or reconnect after close/reopen."""
+        self._disconnected = False
+        self.project = new_project
+        new_tl = new_project.GetCurrentTimeline()
+        if new_tl is not None:
+            self.timeline = new_tl
+            self._on_timeline_changed(new_tl)
+        else:
+            self.timeline = None
+            self.track_combo.clear()
+            self.detections = []
+            self.detection_label.setText("")
+            self.scan_btn.setEnabled(False)
+            self.add_btn.setEnabled(False)
+            self.refine_btn.setEnabled(False)
+        name = new_project.GetName()
+        self.status_label.setText(f"Connected: {self.timeline.GetName() if self.timeline else name}")
+        self.statusBar().showMessage(f"Project changed: {name}")
+        logger.info("Project changed: %s", name)
+
     def _on_timeline_changed(self, new_timeline):
         """Handle timeline switch in Resolve."""
         self.timeline = new_timeline
