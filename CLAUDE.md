@@ -39,7 +39,7 @@ cd profanity-marker-app && venv/Scripts/python -m app.main
 ```bash
 profanity-marker-app/venv/Scripts/python -m pytest profanity-marker-app/tests/ -v
 ```
-Tests cover `config.py`, `detection.py`, `vosk_refiner.py`, and `resolve_api.py` (mocked). No Resolve instance needed.
+Tests cover `config.py`, `detection.py`, `vosk_refiner.py`, `resolve_api.py`, and `refine_worker.py` (all mocked). No Resolve instance needed.
 
 ### Config
 `profanity-marker-app/config.json` — created on first run. Keys: `buffer_seconds`, `remove_words`, `add_words`.
@@ -104,6 +104,11 @@ DaVinci Resolve scripting reference docs live under `Developer/Scripting/` withi
 Alternatively, locate `DaVinciResolveScript.py` on the system — the docs are in the parent directory of the `Modules/` folder it lives in.
 
 Consult these when looking up API methods, object models, or scripting capabilities.
+
+### Dynamic Timeline Tracking (Standalone App)
+
+`MainWindow` receives the Resolve `project` object (not `timeline`) and polls `project.GetCurrentTimeline()` every 1.5s via `QTimer`. When a timeline switch is detected, UI state (tracks, detections, buttons) resets automatically. Polling is paused while the `RefineWorker` is running so it finishes on the original timeline safely.
+
 
 ### Resolve API Integration
 

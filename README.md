@@ -19,7 +19,7 @@ cd profanity-marker-app
 python setup.py
 ```
 
-This creates a virtual environment, installs dependencies, downloads the VOSK speech model, and generates a launcher in Resolve's Scripts/Comp/ folder. Launch from Resolve via **Workspace > Scripts > Comp > Profanity Marker (External)**.
+This creates a virtual environment, installs dependencies, downloads the VOSK speech model, and generates a launcher in Resolve's Scripts/Utility/ folder. Launch from Resolve via **Workspace > Scripts > Utility > Profanity Marker (External)**.
 
 To uninstall: `python uninstall.py` (removes venv, models, and the Resolve launcher).
 

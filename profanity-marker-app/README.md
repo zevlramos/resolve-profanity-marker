@@ -11,10 +11,10 @@ python setup.py
 This will:
 1. Create a virtual environment
 2. Install dependencies (vosk, av, PySide6, better-profanity)
-3. Download the VOSK speech model (~40MB)
-4. Create a launcher in Resolve's Scripts/Comp/ folder
+3. Download the VOSK speech model (~1.8GB)
+4. Create a launcher in Resolve's Scripts/Utility/ folder
 
-All files except the launcher stay inside this project folder (venv, models, config, logs). The launcher is the only file placed outside the project directory.
+All files except the launcher stay inside this project folder (venv, models, config, logs). The launcher placed in Resolve's Scripts/Utility/ folder is the only file outside the project directory.
 
 > **Note:** The launcher contains hardcoded absolute paths to this project folder. If you move or rename the project directory, the launcher will break. Re-run `python setup.py` to regenerate it with the correct paths.
 
@@ -29,12 +29,12 @@ Removes the virtual environment, VOSK models directory, and the Resolve launcher
 ## Usage
 
 ### From Resolve
-Workspace > Scripts > Comp > **Profanity Marker (External)**
+Workspace > Scripts > Utility > **Profanity Marker (External)**
 
 ### From command line
 ```bash
-venv/Scripts/python app/main.py    # Windows
-venv/bin/python app/main.py        # macOS/Linux
+venv/Scripts/python -m app.main    # Windows
+venv/bin/python -m app.main        # macOS/Linux
 ```
 
 ## Workflow
