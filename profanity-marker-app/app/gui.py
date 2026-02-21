@@ -314,14 +314,34 @@ class MainWindow(QMainWindow):
         self.refine_btn.setEnabled(has_pending and vosk_refiner.is_loaded())
 
     def _check_timeline(self):
-        """Poll Resolve for timeline changes."""
+        """Poll Resolve for project and timeline changes."""
         if self.refine_worker and self.refine_worker.isRunning():
             return
         try:
-            new_tl = self.project.GetCurrentTimeline()
+            current_project = self.resolve.GetProjectManager().GetCurrentProject()
+
+            if current_project is None:
+                if not self._disconnected:
+                    self._on_disconnected()
+                return
+
+            if self._disconnected:
+                self._on_project_changed(current_project)
+                return
+
+            # Check for project switch
+            if current_project.GetName() != self.project.GetName():
+                self._on_project_changed(current_project)
+                return
+
+            # Same project — refresh self.project to live reference
+            self.project = current_project
+
+            # Check for timeline switch
+            new_tl = current_project.GetCurrentTimeline()
             if new_tl is None:
                 return
-            if new_tl.GetName() != self.timeline.GetName():
+            if self.timeline is None or new_tl.GetName() != self.timeline.GetName():
                 self._on_timeline_changed(new_tl)
         except Exception:
             pass
