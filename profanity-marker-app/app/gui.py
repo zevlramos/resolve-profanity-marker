@@ -152,6 +152,22 @@ class RefineWorker(QThread):
         self.finished.emit(refined, not_found)
 
 
+class ModelLoaderWorker(QThread):
+    """Background thread for loading the VOSK model."""
+    finished = Signal(bool)  # True = loaded successfully
+
+    def __init__(self, model_path):
+        super().__init__()
+        self.model_path = model_path
+
+    def run(self):
+        if self.model_path:
+            success = vosk_refiner.load_model(self.model_path)
+        else:
+            success = False
+        self.finished.emit(success)
+
+
 class SettingsDialog(QDialog):
     """Settings dialog for profanity detection config."""
 
