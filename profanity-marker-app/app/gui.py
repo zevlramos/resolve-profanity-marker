@@ -382,6 +382,7 @@ class MainWindow(QMainWindow):
 
     def _on_timeline_changed(self, new_timeline):
         """Handle timeline switch in Resolve."""
+        self.scan_btn.setEnabled(True)
         self.timeline = new_timeline
         name = new_timeline.GetName()
         self.status_label.setText(f"Connected: {name}")
