@@ -66,7 +66,7 @@ for _widget in (
 ):
     setattr(_qt_stubs["PySide6.QtWidgets"], _widget, MagicMock())
 
-from app.gui import MainWindow  # noqa: E402  (must come after stubs)
+from app.gui import MainWindow, _is_placeholder_project  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -440,3 +440,73 @@ class TestOnProjectChanged:
         win._on_project_changed(new_proj)
 
         assert win.timeline is None
+
+
+# ---------------------------------------------------------------------------
+# Tests: _is_placeholder_project
+# ---------------------------------------------------------------------------
+
+class TestIsPlaceholderProject:
+    """Unit tests for the _is_placeholder_project helper."""
+
+    def test_untitled_project_with_zero_timelines_is_placeholder(self):
+        proj = MagicMock()
+        proj.GetName.return_value = "Untitled Project"
+        proj.GetTimelineCount.return_value = 0
+        assert _is_placeholder_project(proj) is True
+
+    def test_untitled_project_with_timelines_is_not_placeholder(self):
+        proj = MagicMock()
+        proj.GetName.return_value = "Untitled Project"
+        proj.GetTimelineCount.return_value = 1
+        assert _is_placeholder_project(proj) is False
+
+    def test_named_project_with_zero_timelines_is_not_placeholder(self):
+        proj = MagicMock()
+        proj.GetName.return_value = "My Project"
+        proj.GetTimelineCount.return_value = 0
+        assert _is_placeholder_project(proj) is False
+
+    def test_exception_in_get_name_returns_false(self):
+        proj = MagicMock()
+        proj.GetName.side_effect = Exception("IPC error")
+        assert _is_placeholder_project(proj) is False
+
+
+# ---------------------------------------------------------------------------
+# Tests: _check_timeline — placeholder project (Resolve version compat.)
+# ---------------------------------------------------------------------------
+
+class TestCheckTimelinePlaceholderProject:
+    """_check_timeline when GetCurrentProject() returns an 'Untitled Project' proxy."""
+
+    def _make_placeholder(self):
+        proj = MagicMock()
+        proj.GetName.return_value = "Untitled Project"
+        proj.GetTimelineCount.return_value = 0
+        return proj
+
+    def test_calls_on_disconnected_for_placeholder(self):
+        win = _make_window()
+        win.resolve.GetProjectManager().GetCurrentProject.return_value = self._make_placeholder()
+
+        with patch.object(win, "_on_disconnected") as mock_disc:
+            win._check_timeline()
+            mock_disc.assert_called_once()
+
+    def test_disconnected_flag_set_for_placeholder(self):
+        win = _make_window()
+        win.resolve.GetProjectManager().GetCurrentProject.return_value = self._make_placeholder()
+
+        win._check_timeline()
+
+        assert win._disconnected is True
+
+    def test_no_double_disconnect_for_placeholder(self):
+        win = _make_window()
+        win._disconnected = True
+        win.resolve.GetProjectManager().GetCurrentProject.return_value = self._make_placeholder()
+
+        with patch.object(win, "_on_disconnected") as mock_disc:
+            win._check_timeline()
+            mock_disc.assert_not_called()
