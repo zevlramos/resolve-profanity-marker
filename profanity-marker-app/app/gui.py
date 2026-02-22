@@ -293,7 +293,7 @@ class MainWindow(QMainWindow):
         # Start background model loading
         self._model_loader = None
         if model_path:
-            self.vosk_label.setText("Loading VOSK model...")
+            self.refine_btn.setText("Loading VOSK model...")
             self._model_loader = ModelLoaderWorker(model_path)
             self._model_loader.finished.connect(self._on_model_loaded)
             self._model_loader.start()
@@ -339,11 +339,12 @@ class MainWindow(QMainWindow):
 
     def _on_model_loaded(self, success):
         """Called when background model loading completes."""
+        self.refine_btn.setText("Refine with Audio")
         if success:
             self.vosk_label.setText("")
             logger.info("VOSK model loaded successfully")
         else:
-            self.vosk_label.setText("VOSK model not loaded - audio refinement disabled")
+            self.vosk_label.setText("VOSK model not available")
             logger.warning("VOSK model failed to load")
         self._update_refine_button()
 
