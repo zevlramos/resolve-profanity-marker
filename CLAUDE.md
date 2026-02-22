@@ -152,3 +152,5 @@ Check `TASKS.md` at the start of every conversation and remind the user of any p
 - VOSK models go in `profanity-marker-app/models/` (gitignored)
 - Audio extraction produces 16kHz mono 16-bit WAV; the VOSK refiner handles 24-bit and stereo conversion internally
 - Resolve API calls are not thread-safe — the `RefineWorker` makes Resolve API calls from its thread which works in practice but is worth noting
+- The Resolve launcher stub uses `pythonw.exe` (not `python.exe`) on Windows — `python.exe` always opens a console window for GUI apps; `pythonw.exe` suppresses it. `sys.stdout` is `None` under `pythonw.exe`, so `StreamHandler` setup is guarded with `if sys.stdout is not None`
+- Window activation after `show()`: use `QTimer.singleShot(0, window.activateWindow)` / `QTimer.singleShot(0, window.raise_)` — calling them synchronously before the event loop processes the show event is silently ignored by the OS
