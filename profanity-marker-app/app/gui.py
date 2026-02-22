@@ -207,6 +207,17 @@ class SettingsDialog(QDialog):
         }
 
 
+def _is_placeholder_project(project):
+    """Return True if project is the ghost 'Untitled Project' Resolve returns when
+    at the Project Manager (no project actually open).  Some Resolve versions return
+    None in this state; others return a proxy named 'Untitled Project' with no timelines.
+    """
+    try:
+        return project.GetName() == "Untitled Project" and project.GetTimelineCount() == 0
+    except Exception:
+        return False
+
+
 class MainWindow(QMainWindow):
     """Main application window."""
 
@@ -320,7 +331,7 @@ class MainWindow(QMainWindow):
         try:
             current_project = self.resolve.GetProjectManager().GetCurrentProject()
 
-            if current_project is None:
+            if current_project is None or _is_placeholder_project(current_project):
                 if not self._disconnected:
                     self._on_disconnected()
                 return
