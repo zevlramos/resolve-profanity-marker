@@ -207,12 +207,25 @@ class SettingsDialog(QDialog):
         }
 
 
+def _is_placeholder_project(project):
+    """Return True if project is the ghost 'Untitled Project' Resolve returns when
+    at the Project Manager (no project actually open).  Some Resolve versions return
+    None in this state; others return a proxy named 'Untitled Project' with no timelines.
+    """
+    try:
+        return project.GetName() == "Untitled Project" and project.GetTimelineCount() == 0
+    except Exception:
+        return False
+
+
 class MainWindow(QMainWindow):
     """Main application window."""
 
-    def __init__(self, project, config, config_save_fn, model_path=None):
+    def __init__(self, resolve, project, config, config_save_fn, model_path=None):
         super().__init__()
+        self.resolve = resolve
         self.project = project
+        self._disconnected = False
         self.timeline = project.GetCurrentTimeline()
         self.config = config
         self.config_save_fn = config_save_fn
@@ -293,7 +306,7 @@ class MainWindow(QMainWindow):
         # Start background model loading
         self._model_loader = None
         if model_path:
-            self.vosk_label.setText("Loading VOSK model...")
+            self.refine_btn.setText("Loading VOSK model...")
             self._model_loader = ModelLoaderWorker(model_path)
             self._model_loader.finished.connect(self._on_model_loaded)
             self._model_loader.start()
@@ -312,20 +325,75 @@ class MainWindow(QMainWindow):
         self.refine_btn.setEnabled(has_pending and vosk_refiner.is_loaded())
 
     def _check_timeline(self):
-        """Poll Resolve for timeline changes."""
+        """Poll Resolve for project and timeline changes."""
         if self.refine_worker and self.refine_worker.isRunning():
             return
         try:
-            new_tl = self.project.GetCurrentTimeline()
+            current_project = self.resolve.GetProjectManager().GetCurrentProject()
+
+            if current_project is None or _is_placeholder_project(current_project):
+                if not self._disconnected:
+                    self._on_disconnected()
+                return
+
+            if self._disconnected:
+                self._on_project_changed(current_project)
+                return
+
+            # Check for project switch
+            if current_project.GetName() != self.project.GetName():
+                self._on_project_changed(current_project)
+                return
+
+            # Same project — refresh self.project to live reference
+            self.project = current_project
+
+            # Check for timeline switch
+            new_tl = current_project.GetCurrentTimeline()
             if new_tl is None:
                 return
-            if new_tl.GetName() != self.timeline.GetName():
+            if self.timeline is None or new_tl.GetName() != self.timeline.GetName():
                 self._on_timeline_changed(new_tl)
         except Exception:
             pass
 
+    def _on_disconnected(self):
+        """Handle project closed / no project open."""
+        self._disconnected = True
+        self.status_label.setText("No project open")
+        self.track_combo.clear()
+        self.detections = []
+        self.detection_label.setText("")
+        self.scan_btn.setEnabled(False)
+        self.add_btn.setEnabled(False)
+        self.refine_btn.setEnabled(False)
+        self.statusBar().showMessage("Disconnected: no project open in Resolve")
+        logger.info("Disconnected: no project open")
+
+    def _on_project_changed(self, new_project):
+        """Handle project switch or reconnect after close/reopen."""
+        self._disconnected = False
+        self.project = new_project
+        new_tl = new_project.GetCurrentTimeline()
+        if new_tl is not None:
+            self.timeline = new_tl
+            self._on_timeline_changed(new_tl)
+        else:
+            self.timeline = None
+            self.track_combo.clear()
+            self.detections = []
+            self.detection_label.setText("")
+            self.scan_btn.setEnabled(False)
+            self.add_btn.setEnabled(False)
+            self.refine_btn.setEnabled(False)
+        name = new_project.GetName()
+        self.status_label.setText(f"Connected: {self.timeline.GetName() if self.timeline else name}")
+        self.statusBar().showMessage(f"Project changed: {name}")
+        logger.info("Project changed: %s", name)
+
     def _on_timeline_changed(self, new_timeline):
         """Handle timeline switch in Resolve."""
+        self.scan_btn.setEnabled(True)
         self.timeline = new_timeline
         name = new_timeline.GetName()
         self.status_label.setText(f"Connected: {name}")
@@ -339,11 +407,12 @@ class MainWindow(QMainWindow):
 
     def _on_model_loaded(self, success):
         """Called when background model loading completes."""
+        self.refine_btn.setText("Refine with Audio")
         if success:
             self.vosk_label.setText("")
             logger.info("VOSK model loaded successfully")
         else:
-            self.vosk_label.setText("VOSK model not loaded - audio refinement disabled")
+            self.vosk_label.setText("VOSK model not available")
             logger.warning("VOSK model failed to load")
         self._update_refine_button()
 
