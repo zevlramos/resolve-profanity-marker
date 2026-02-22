@@ -55,7 +55,7 @@ def main():
         logger.warning("No VOSK model found in models/ directory")
 
     # Launch GUI
-    window = MainWindow(project, cfg, config.save, model_path)
+    window = MainWindow(resolve, project, cfg, config.save, model_path)
     window.show()
     QTimer.singleShot(0, window.activateWindow)
     QTimer.singleShot(0, window.raise_)
