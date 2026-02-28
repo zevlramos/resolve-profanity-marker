@@ -185,6 +185,40 @@ def find_timeline_item_at_frame(timeline, frame):
     return None
 
 
+def get_timeline_end(timeline):
+    """Get timeline end frame as absolute frame number."""
+    return int(timeline.GetEndFrame())
+
+
+def frames_to_timecode(frame, fps):
+    """
+    Convert an absolute frame number to HH:MM:SS:FF timecode string.
+
+    frame: absolute frame number (e.g. 86543 for 01:00:05:23 at 24fps)
+    fps:   timeline frame rate (float)
+    """
+    hours   = int(frame // (3600 * fps))
+    rem     =     frame  % (3600 * fps)
+    minutes = int(rem   // (60   * fps))
+    rem     =     rem    % (60   * fps)
+    seconds = int(rem   // fps)
+    fr      = int(rem    % fps)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}:{fr:02d}"
+
+
+def seek_to_frame(timeline, frame, fps):
+    """
+    Move Resolve's playhead to the given absolute frame number.
+
+    Returns True if SetCurrentTimecode succeeded, False otherwise.
+    """
+    tc = frames_to_timecode(frame, fps)
+    try:
+        return bool(timeline.SetCurrentTimecode(tc))
+    except Exception:
+        return False
+
+
 def get_source_info(item, timeline_frame, fps):
     """
     Get source file path and timing for a timeline item at a given frame.

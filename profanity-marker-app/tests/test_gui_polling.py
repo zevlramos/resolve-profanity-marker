@@ -43,6 +43,7 @@ for _mod_name in (
     "PySide6",
     "PySide6.QtCore",
     "PySide6.QtWidgets",
+    "PySide6.QtGui",
 ):
     _stub = types.ModuleType(_mod_name)
     _qt_stubs[_mod_name] = _stub
@@ -54,15 +55,37 @@ _qt_stubs["PySide6.QtCore"].QThread = type(
 )
 _qt_stubs["PySide6.QtCore"].QTimer = MagicMock()
 _qt_stubs["PySide6.QtCore"].Signal = lambda *a, **kw: MagicMock()
+for _name in ("QRect", "QSize", "QPoint"):
+    setattr(_qt_stubs["PySide6.QtCore"], _name, MagicMock())
 
-# QMainWindow must be a real class so gui.py's class definition works
+for _name in ("QColor", "QPainter", "QPen", "QFontMetrics"):
+    setattr(_qt_stubs["PySide6.QtGui"], _name, MagicMock())
+
+# QMainWindow and QWidget must be real classes so gui.py and heatmap.py
+# class definitions work when the module is imported.
 _qt_stubs["PySide6.QtWidgets"].QMainWindow = _FakeQMainWindow
 
+
+class _FakeQWidget:
+    """Stand-in for QWidget — must expose all methods called in HeatmapWidget.__init__."""
+    def __init__(self, parent=None): pass
+    def setMinimumHeight(self, h): pass
+    def setMaximumHeight(self, h): pass
+    def setSizePolicy(self, *a): pass
+    def setMouseTracking(self, b): pass
+    def update(self): pass
+    def width(self): return 500
+    def palette(self): return MagicMock()
+
+
+_qt_stubs["PySide6.QtWidgets"].QWidget = _FakeQWidget
+
 for _widget in (
-    "QWidget", "QVBoxLayout", "QHBoxLayout",
+    "QVBoxLayout", "QHBoxLayout",
     "QLabel", "QPushButton", "QComboBox", "QProgressBar",
     "QDialog", "QDoubleSpinBox", "QLineEdit", "QFormLayout",
     "QDialogButtonBox", "QMessageBox", "QStatusBar",
+    "QSizePolicy", "QToolTip",
 ):
     setattr(_qt_stubs["PySide6.QtWidgets"], _widget, MagicMock())
 
@@ -107,6 +130,9 @@ def _make_window(project_name="My Project"):
     win.scan_btn = MagicMock()
     win.add_btn = MagicMock()
     win.refine_btn = MagicMock()
+
+    # Heatmap widget mock — absorbs clear(), set_detections(), etc.
+    win.heatmap = MagicMock()
 
     # statusBar() returns a mock with showMessage
     _status_bar = MagicMock()

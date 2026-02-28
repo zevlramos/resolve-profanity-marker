@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from app import resolve_api, detection, audio, vosk_refiner
+from app.heatmap import HeatmapWidget
 
 logger = logging.getLogger(__name__)
 
@@ -258,6 +259,11 @@ class MainWindow(QMainWindow):
         self.detection_label = QLabel("")
         layout.addWidget(self.detection_label)
 
+        # Heatmap navigator
+        self.heatmap = HeatmapWidget()
+        self.heatmap.set_seek_callback(self._on_heatmap_seek)
+        layout.addWidget(self.heatmap)
+
         # Action buttons
         btn_row = QHBoxLayout()
         self.add_btn = QPushButton("Add Markers")
@@ -367,6 +373,7 @@ class MainWindow(QMainWindow):
         self.scan_btn.setEnabled(False)
         self.add_btn.setEnabled(False)
         self.refine_btn.setEnabled(False)
+        self.heatmap.clear()
         self.statusBar().showMessage("Disconnected: no project open in Resolve")
         logger.info("Disconnected: no project open")
 
@@ -402,8 +409,40 @@ class MainWindow(QMainWindow):
         self.detection_label.setText("")
         self.add_btn.setEnabled(False)
         self._update_refine_button()
+        self.heatmap.clear()
         self.statusBar().showMessage(f"Timeline changed: {name}")
         logger.info("Timeline changed: %s", name)
+
+    def _on_heatmap_seek(self, frame):
+        """Called by HeatmapWidget on click — seeks Resolve's playhead."""
+        if self.timeline is None or self._disconnected:
+            return
+        fps = resolve_api.get_timeline_fps(self.timeline)
+        success = resolve_api.seek_to_frame(self.timeline, frame, fps)
+        if success:
+            tc = resolve_api.frames_to_timecode(frame, fps)
+            self.statusBar().showMessage(f"Seeked to {tc}")
+        else:
+            self.statusBar().showMessage("Seek failed — ensure Resolve is focused")
+
+    def _refresh_heatmap_from_markers(self):
+        """Pull live markers from Resolve and repaint the heatmap."""
+        if self.timeline is None:
+            return
+        markers = resolve_api.get_markers(self.timeline)
+        start = resolve_api.get_timeline_start(self.timeline)
+        end = resolve_api.get_timeline_end(self.timeline)
+        fps = resolve_api.get_timeline_fps(self.timeline)
+        self.heatmap.set_markers(markers, start, end, fps)
+
+    def _show_scan_preview(self):
+        """Show pre-marker scan results as Red preview ticks on the heatmap."""
+        if self.timeline is None:
+            return
+        start = resolve_api.get_timeline_start(self.timeline)
+        end = resolve_api.get_timeline_end(self.timeline)
+        fps = resolve_api.get_timeline_fps(self.timeline)
+        self.heatmap.set_detections(self.detections, start, end, fps)
 
     def _on_model_loaded(self, success):
         """Called when background model loading completes."""
@@ -430,6 +469,10 @@ class MainWindow(QMainWindow):
         self.add_btn.setEnabled(count > 0)
         self.statusBar().showMessage(f"Scan complete: {count} detection(s)")
         self._update_refine_button()
+        if count > 0:
+            self._show_scan_preview()
+        else:
+            self.heatmap.clear()
 
     def on_add_markers(self):
         if not self.detections:
@@ -441,6 +484,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Added {added} marker(s)")
         self.add_btn.setEnabled(False)
         self._update_refine_button()
+        self._refresh_heatmap_from_markers()
 
     def on_refine(self):
         pending = resolve_api.get_pending_markers(self.timeline)
@@ -472,6 +516,7 @@ class MainWindow(QMainWindow):
         self.progress_bar.setVisible(False)
         self.scan_btn.setEnabled(True)
         self._update_refine_button()
+        self._refresh_heatmap_from_markers()
 
         msg = f"Refined: {refined} marker(s), Not found: {not_found}"
         self.statusBar().showMessage(msg)

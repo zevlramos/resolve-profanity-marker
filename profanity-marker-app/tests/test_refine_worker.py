@@ -24,6 +24,7 @@ for _mod_name in (
     "PySide6",
     "PySide6.QtCore",
     "PySide6.QtWidgets",
+    "PySide6.QtGui",
 ):
     _stub = types.ModuleType(_mod_name)
     _qt_stubs[_mod_name] = _stub
@@ -34,12 +35,31 @@ _qt_stubs["PySide6.QtCore"].Qt = MagicMock()
 _qt_stubs["PySide6.QtCore"].QThread = type("QThread", (), {"__init__": lambda self, *a, **kw: None})
 _qt_stubs["PySide6.QtCore"].QTimer = MagicMock()
 _qt_stubs["PySide6.QtCore"].Signal = lambda *a, **kw: MagicMock()
+for _name in ("QRect", "QSize", "QPoint"):
+    setattr(_qt_stubs["PySide6.QtCore"], _name, MagicMock())
+
+for _name in ("QColor", "QPainter", "QPen", "QFontMetrics"):
+    setattr(_qt_stubs["PySide6.QtGui"], _name, MagicMock())
+
+# QWidget must be a real class so HeatmapWidget(QWidget) in heatmap.py works
+class _FakeQWidget:
+    def __init__(self, parent=None): pass
+    def setMinimumHeight(self, h): pass
+    def setMaximumHeight(self, h): pass
+    def setSizePolicy(self, *a): pass
+    def setMouseTracking(self, b): pass
+    def update(self): pass
+    def width(self): return 500
+    def palette(self): return MagicMock()
+
+_qt_stubs["PySide6.QtWidgets"].QWidget = _FakeQWidget
 
 for _widget in (
-    "QMainWindow", "QWidget", "QVBoxLayout", "QHBoxLayout",
+    "QMainWindow", "QVBoxLayout", "QHBoxLayout",
     "QLabel", "QPushButton", "QComboBox", "QProgressBar",
     "QDialog", "QDoubleSpinBox", "QLineEdit", "QFormLayout",
     "QDialogButtonBox", "QMessageBox", "QStatusBar",
+    "QSizePolicy", "QToolTip",
 ):
     setattr(_qt_stubs["PySide6.QtWidgets"], _widget, MagicMock())
 

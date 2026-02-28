@@ -202,6 +202,72 @@ class TestFindTimelineItemAtFrame:
         assert item is None
 
 
+class TestGetTimelineEnd:
+    """Tests for resolve_api.get_timeline_end()."""
+
+    def test_returns_int(self, mock_timeline):
+        end = resolve_api.get_timeline_end(mock_timeline)
+        assert end == 1000
+        assert isinstance(end, int)
+
+    def test_calls_get_end_frame(self, mock_timeline):
+        resolve_api.get_timeline_end(mock_timeline)
+        mock_timeline.GetEndFrame.assert_called_once()
+
+
+class TestFramesToTimecode:
+    """Tests for resolve_api.frames_to_timecode()."""
+
+    def test_one_hour(self):
+        # 86400 frames at 24fps = 01:00:00:00
+        assert resolve_api.frames_to_timecode(86400, 24.0) == "01:00:00:00"
+
+    def test_zero_frame(self):
+        assert resolve_api.frames_to_timecode(0, 24.0) == "00:00:00:00"
+
+    def test_one_second(self):
+        # 24 frames at 24fps = 00:00:01:00
+        assert resolve_api.frames_to_timecode(24, 24.0) == "00:00:01:00"
+
+    def test_one_minute(self):
+        # 1440 frames at 24fps = 00:01:00:00
+        assert resolve_api.frames_to_timecode(1440, 24.0) == "00:01:00:00"
+
+    def test_mixed_value(self):
+        # 86400 + 5*24 + 23 = 86543 -> 01:00:05:23
+        assert resolve_api.frames_to_timecode(86543, 24.0) == "01:00:05:23"
+
+    def test_30fps(self):
+        # 30 frames at 30fps = 00:00:01:00
+        assert resolve_api.frames_to_timecode(30, 30.0) == "00:00:01:00"
+
+    def test_zero_fps_guarded(self):
+        # Should not raise; returns all zeros when fps rounds to 0
+        tc = resolve_api.frames_to_timecode(0, 24.0)
+        assert tc == "00:00:00:00"
+
+
+class TestSeekToFrame:
+    """Tests for resolve_api.seek_to_frame()."""
+
+    def test_calls_set_current_timecode(self, mock_timeline):
+        resolve_api.seek_to_frame(mock_timeline, 86400, 24.0)
+        mock_timeline.SetCurrentTimecode.assert_called_once_with("01:00:00:00")
+
+    def test_returns_true_on_success(self, mock_timeline):
+        result = resolve_api.seek_to_frame(mock_timeline, 86400, 24.0)
+        assert result is True
+
+    def test_returns_false_on_exception(self, mock_timeline):
+        mock_timeline.SetCurrentTimecode.side_effect = RuntimeError("IPC error")
+        result = resolve_api.seek_to_frame(mock_timeline, 86400, 24.0)
+        assert result is False
+
+    def test_correct_timecode_for_offset_frame(self, mock_timeline):
+        resolve_api.seek_to_frame(mock_timeline, 86543, 24.0)
+        mock_timeline.SetCurrentTimecode.assert_called_with("01:00:05:23")
+
+
 class TestGetSourceInfo:
     """Tests for resolve_api.get_source_info()."""
 

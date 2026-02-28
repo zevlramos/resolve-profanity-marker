@@ -89,7 +89,9 @@ def mock_timeline(mock_subtitle_item, mock_video_item):
     timeline.GetItemListInTrack.side_effect = lambda t, i: (
         [mock_subtitle_item] if t == "subtitle" else [mock_video_item]
     )
+    timeline.GetEndFrame.return_value = 1000
     timeline.GetMarkers.return_value = {}
     timeline.AddMarker.return_value = True
     timeline.DeleteMarkerAtFrame.return_value = True
+    timeline.SetCurrentTimecode.return_value = True
     return timeline
